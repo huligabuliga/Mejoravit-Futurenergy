@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Calendar, User, Phone, Mail, MapPin, Building, CreditCard, Send, Video, DollarSign, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useSalesforceCalendly, DEFAULT_FALLBACK_URL } from '../hooks/useSalesforceCalendly';
+import { setMetaAdvancedMatching } from '../lib/metaMatching';
 
 function FormSection() {
   const [formData, setFormData] = useState({
@@ -89,6 +90,8 @@ function FormSection() {
 
   const handleNextStep = () => {
     if (validateStep(currentStep)) {
+      // Step 1 holds the contact data: give it to the pixel as soon as it is valid.
+      if (currentStep === 1) setMetaAdvancedMatching(formData);
       setCurrentStep(prev => Math.min(prev + 1, totalSteps));
     }
   };
@@ -215,6 +218,8 @@ function FormSection() {
       
       // GTM dataLayer push for lead tracking (GA4 + Google Ads)
       // Ejecutar SOLO cuando el backend confirma éxito (lead creado)
+      // Before the push: GTM fires the pixel's Lead on lead_success.
+      setMetaAdvancedMatching(formData);
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
         event: 'lead_success',
